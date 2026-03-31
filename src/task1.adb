@@ -3,16 +3,21 @@ pragma Style_Checks (Off);
 with Ada.Text_IO; 
 use Ada.Text_IO;
 with Ada.Numerics.Discrete_Random; -- Підключаємо бібліотеку для генерації випадкових чисел
+with Ada.Unchecked_Deallocation;
 
 procedure Task1 is
 
-   Dim : constant Integer := 10_000_000; -- Кількість елементів масиву
-   Thread_Num : constant Integer := 4; -- Кількість потоків
+   Dim : constant Integer := 1_000_000_000; -- Кількість елементів масиву
+   Thread_Num : constant Integer := 25; -- Кількість потоків
 
    -- Створюємо масив у великій пам'яті (Heap) за допомогою вказівника
    type Int_Array is array(1 .. Dim) of Integer;
    type Int_Array_Ptr is access Int_Array;
    Arr : Int_Array_Ptr := new Int_Array;
+
+   procedure Free_Array is new Ada.Unchecked_Deallocation
+     (Object => Int_Array, 
+      Name   => Int_Array_Ptr);
 
    -- Налаштування генератора випадкових чисел для індексів
    subtype Index_Range is Integer range 1 .. Dim;
@@ -130,4 +135,7 @@ begin
    
    -- Виведення результату
    Put_Line("Multithreaded search -> Min: " & Integer'Image(Final_Min) & ", Index: " & Integer'Image(Final_Index));
+   
+   -- Звільнення пам'яті
+   Free_Array(Arr);
 end Task1;
